@@ -31,15 +31,22 @@ class _RequestUrlFieldState extends State<RequestUrlField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      onEditingComplete: () => widget.onSendPressed?.call(),
-      controller: _controller,
-      decoration: InputDecoration(
-        suffix: TextButton(
-          onPressed: widget.onSendPressed,
-          child: const Text('Send'),
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            onEditingComplete: () => widget.onSendPressed?.call(),
+            controller: _controller,
+            decoration: const InputDecoration(border: InputBorder.none, hintText: 'Enter request URL'),
+          ),
         ),
-      ),
+        const SizedBox(width: 10),
+        FilledButton.icon(
+          onPressed: widget.isLoading ? null : widget.onSendPressed,
+          icon: const Icon(Icons.arrow_upward_rounded, size: 17),
+          label: Text(widget.isLoading ? 'Sending' : 'Send'),
+        ),
+      ],
     );
   }
 

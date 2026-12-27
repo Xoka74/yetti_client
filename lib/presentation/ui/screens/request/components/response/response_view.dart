@@ -19,7 +19,18 @@ class ResponseView extends StatelessWidget {
     final current = state;
 
     return switch (current) {
-      RequestIdleState() => const Center(child: Text('Idle')),
+      RequestIdleState() => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.inbox_outlined, size: 46, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 16),
+            Text('No response yet', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            const Text('Send a request to see the response.'),
+          ],
+        ),
+      ),
       RequestPendingState() => const Center(child: RefreshProgressIndicator()),
       RequestDoneState() => ResponseLoadedView(
         response: current.response,
