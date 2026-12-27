@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_json_view/flutter_json_view.dart';
@@ -14,8 +15,18 @@ class ResponseContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (response.contentType == ContentType.binary) return _BinaryPreview(response.size);
+    final raw = SingleChildScrollView(child: SelectableText(response.data));
+    if (response.contentType == ContentType.json) {
+      try {
+        final parsed = jsonDecode(response.data);
+        if (parsed is! Map && parsed is! List) return raw;
+      } on FormatException {
+        return raw;
+      }
+    }
     return switch (response.contentType) {
-      ContentType.unknown => const Text('unknown'),
+      ContentType.unknown || ContentType.text => raw,
       ContentType.json => ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: JsonView.string(response.data, theme: _jsonTheme(Theme.of(context))),
@@ -23,6 +34,7 @@ class ResponseContentView extends StatelessWidget {
       ContentType.html => InAppWebView(
         initialData: InAppWebViewInitialData(data: response.data),
       ),
+      ContentType.binary => _BinaryPreview(response.size),
     };
   }
 }
@@ -55,4 +67,17 @@ JsonViewTheme _jsonTheme(ThemeData theme) {
     openIcon: Icon(Icons.arrow_drop_down, size: 18, color: textColor),
     backgroundColor: dark ? const Color(0xff141826) : const Color(0xfff3f6fc),
   );
+}
+
+class _BinaryPreview extends StatelessWidget {
+  final int size;
+
+  const _BinaryPreview(this.size);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text('Binary content (${(size / 1024).toStringAsFixed(2)} KB) — use Save to download the raw bytes.'),
+    );
+  }
 }

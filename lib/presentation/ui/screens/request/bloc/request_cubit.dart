@@ -70,20 +70,43 @@ class RequestCubit extends Cubit<RequestState> {
     });
   }
 
-  Future<void> sendRequest() => ensureState<RequestLoadedState>((state) async {
-    emit(RequestPendingState(state.request, state.timeLine));
+  RequestCancellation? _pending;
+
+  void cancelRequest() {
+    _pending?.cancel();
+    _pending = null;
+    final current = state;
+    if (current is RequestPendingState) emit(RequestIdleState(current.request, current.timeLine));
+  }
+
+  @override
+  Future<void> close() {
+    _pending?.cancel();
+    return super.close();
+  }
+
+  Future<void> sendRequest() => ensureState<RequestLoadedState>((snapshot) async {
+    if (_pending != null) return;
+    final cancellation = _pending = RequestCancellation();
+    emit(RequestPendingState(snapshot.request, snapshot.timeLine));
     try {
-      final response = await requestRepository.sendRequest(state.request);
+      final response = await requestRepository.sendRequest(snapshot.request, cancellation: cancellation);
+      if (cancellation.isCancelled || isClosed) return;
+      final current = state as RequestLoadedState;
 
       emit(
         RequestDoneState(
           response,
-          state.request,
-          state.timeLine.append(RequestSnapshot(request: state.request, response: response)),
+          current.request,
+          current.timeLine.append(RequestSnapshot(request: snapshot.request, response: response)),
         ),
       );
     } on Exception catch (err) {
-      emit(RequestProcessErrorState(state.request, state.timeLine, err.toString()));
+      if (cancellation.isCancelled || isClosed) return;
+      final current = state as RequestLoadedState;
+      emit(RequestProcessErrorState(current.request, current.timeLine, err.toString()));
+    } finally {
+      if (_pending == cancellation) _pending = null;
     }
   });
 
