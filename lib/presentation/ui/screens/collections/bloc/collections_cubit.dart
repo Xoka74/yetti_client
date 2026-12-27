@@ -23,7 +23,7 @@ class CollectionsCubit extends Cubit<CollectionsState> {
   }
 
   Future<void> _loadState() async {
-    final stream = collectionRepository.collectionStream.flatMap(
+    final stream = collectionRepository.collectionStream.switchMap(
       (collections) => CombineLatestStream.list(
         collections.map(
           (collection) => requestRepository

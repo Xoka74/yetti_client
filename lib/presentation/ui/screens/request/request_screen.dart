@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:yetti_client/presentation/ui/screens/request/bloc/request_cubit.dart';
 import 'package:yetti_client/presentation/ui/screens/request/bloc/request_state.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/request/request_view.dart';
@@ -21,24 +22,46 @@ class RequestScreen extends StatelessWidget implements AutoRouteWrapper {
     child: this,
   );
 
+  Future<void> _save(BuildContext context) async {
+    final cubit = context.read<RequestCubit>();
+    final state = cubit.state;
+    if (state is! RequestLoadedState) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await cubit.requestRepository.saveRequest(state.request);
+      if (messenger.mounted) messenger.showSnackBar(const SnackBar(content: Text('Request saved locally')));
+    } on Exception {
+      if (messenger.mounted) messenger.showSnackBar(const SnackBar(content: Text('Could not save request')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<RequestCubit, RequestState>(
-        builder: (context, state) => switch (state) {
-          RequestLoadingState() => const Text('Loading'),
-          RequestNotFoundState() => const Text('NotFound'),
-          RequestErrorState() => const Text('Error'),
-          RequestLoadedState() => RequestView(
-            state: state,
-            onSendPressed: context.read<RequestCubit>().sendRequest,
-            onUrlChanged: context.read<RequestCubit>().onUrlChanged,
-            onMethodChanged: context.read<RequestCubit>().onMethodChanged,
-            onResponseSave: context.read<RequestCubit>().saveResponse,
-            onResponseClear: context.read<RequestCubit>().clearResponse,
-            onHeadersChanged: context.read<RequestCubit>().onHeadersChanged,
-          ),
+      body: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () => _save(context),
+          const SingleActivator(LogicalKeyboardKey.keyS, control: true): () => _save(context),
         },
+        child: Focus(
+          autofocus: true,
+          child: BlocBuilder<RequestCubit, RequestState>(
+            builder: (context, state) => switch (state) {
+              RequestLoadingState() => const Text('Loading'),
+              RequestNotFoundState() => const Text('NotFound'),
+              RequestErrorState() => const Text('Error'),
+              RequestLoadedState() => RequestView(
+                state: state,
+                onSendPressed: context.read<RequestCubit>().sendRequest,
+                onUrlChanged: context.read<RequestCubit>().onUrlChanged,
+                onMethodChanged: context.read<RequestCubit>().onMethodChanged,
+                onResponseSave: context.read<RequestCubit>().saveResponse,
+                onResponseClear: context.read<RequestCubit>().clearResponse,
+                onHeadersChanged: context.read<RequestCubit>().onHeadersChanged,
+              ),
+            },
+          ),
+        ),
       ),
     );
   }
