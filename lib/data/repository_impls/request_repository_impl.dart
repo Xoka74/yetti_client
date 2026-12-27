@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -38,22 +39,28 @@ class RequestRepositoryImpl implements RequestRepository {
     await filePicker.saveFile(
       fileName: response.fileName,
       allowedExtensions: [],
-      bytes: Uint8List.fromList(response.data.codeUnits),
+      bytes: response.bodyBytes,
     );
   }
 
   @override
-  Future<Response> sendRequest(Request request) async {
+  Future<Response> sendRequest(Request request, {RequestCancellation? cancellation}) async {
     final stopWatch = Stopwatch();
+
+    final token = CancelToken();
+    cancellation?.attach(token.cancel);
 
     stopWatch.start();
 
-    final response = await dio.request(
+    final response = await dio.request<Uint8List>(
       request.url,
       queryParameters: request.queryParams,
       data: request.body?.content,
+      cancelToken: token,
       options: Options(
         method: request.method,
+        responseType: ResponseType.bytes,
+        validateStatus: (status) => status != null,
         sendTimeout: request.settings.timeout,
         receiveTimeout: request.settings.timeout,
         headers: Map.from(request.headers)..removeWhere((key, _) => key.isEmpty),
@@ -73,16 +80,26 @@ class RequestRepositoryImpl implements RequestRepository {
 
     final elapsedSeconds = stopWatch.elapsedMilliseconds / 1000;
 
-    final data = response.toString();
+    final bytes = Uint8List.fromList(response.data ?? const <int>[]);
+    final data = _decodeText(bytes);
 
     return Response(
       data: data,
-      size: data.length,
+      bytes: bytes,
+      size: bytes.length,
       contentType: contentType,
       headers: Map.from(response.headers.map),
       statusCode: response.statusCode!,
       time: elapsedSeconds,
     );
+  }
+
+  String _decodeText(Uint8List bytes) {
+    try {
+      return utf8.decode(bytes);
+    } on FormatException {
+      return latin1.decode(bytes);
+    }
   }
 
   @override
