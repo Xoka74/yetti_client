@@ -43,7 +43,11 @@ class _RequestSettingsViewState extends State<RequestSettingsView> with TickerPr
         TabBar(
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+          // Compact labels so all six tabs (down to "Settings") stay fully
+          // visible inside the glass panel even at the 800x600 minimum size.
+          labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+          labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          unselectedLabelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
           controller: _tabController,
           tabs: [..._tabs.map((tab) => Tab(text: tab))],
         ),
