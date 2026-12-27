@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yetti_client/domain/models/request_settings.dart';
 
 class RequestSettingsTab extends StatelessWidget {

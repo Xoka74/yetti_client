@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yetti_client/domain/models/request.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/headers/request_headers_tab.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/request/request_settings_tab.dart';

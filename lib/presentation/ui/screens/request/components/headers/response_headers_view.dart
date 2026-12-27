@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:yetti_client/domain/models/response.dart';
 
 class HeadersView extends StatelessWidget {

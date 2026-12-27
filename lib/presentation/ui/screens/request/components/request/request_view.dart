@@ -1,5 +1,5 @@
 import 'package:yetti_client/presentation/ui/screens/request/bloc/request_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/request/request_header.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/request/request_settings_view.dart';
 import 'package:yetti_client/presentation/ui/screens/request/components/response/response_view.dart';

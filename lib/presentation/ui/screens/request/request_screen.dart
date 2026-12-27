@@ -3,7 +3,7 @@ import 'package:yetti_client/presentation/ui/screens/request/bloc/request_state.
 import 'package:yetti_client/presentation/ui/screens/request/components/request/request_view.dart';
 import 'package:yetti_client/presentation/ui/screens/request/dependencies/request_screen_dependencies.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 @RoutePage()

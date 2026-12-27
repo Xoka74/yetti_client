@@ -1,6 +1,6 @@
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yetti_client/presentation/yetti_client_app.dart';
-import 'package:flutter/material.dart';
 import 'package:yetti_client/di/injectable.dart';
 import 'package:window_manager/window_manager.dart';
 

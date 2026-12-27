@@ -1,7 +1,7 @@
 import 'package:yetti_client/presentation/ui/screens/collections/bloc/collections_cubit.dart';
 import 'package:yetti_client/presentation/ui/screens/collections/bloc/collections_state.dart';
 import 'package:yetti_client/presentation/ui/screens/collections/dependencies/collections_dependencies.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CollectionsView extends StatelessWidget {

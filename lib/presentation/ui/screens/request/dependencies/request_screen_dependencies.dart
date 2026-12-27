@@ -1,6 +1,6 @@
 import 'package:yetti_client/di/injectable.dart';
 import 'package:yetti_client/presentation/ui/screens/request/bloc/request_cubit.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RequestScreenDependencies extends StatelessWidget {
