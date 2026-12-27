@@ -1,0 +1,45 @@
+import 'package:yetti_client/presentation/ui/screens/request/bloc/request_cubit.dart';
+import 'package:yetti_client/presentation/ui/screens/request/bloc/request_state.dart';
+import 'package:yetti_client/presentation/ui/screens/request/components/request/request_view.dart';
+import 'package:yetti_client/presentation/ui/screens/request/dependencies/request_screen_dependencies.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+@RoutePage()
+class RequestScreen extends StatelessWidget implements AutoRouteWrapper {
+  final String id;
+
+  const RequestScreen({
+    super.key,
+    @pathParam this.id = '1',
+  });
+
+  @override
+  Widget wrappedRoute(BuildContext context) => RequestScreenDependencies(
+    id: id,
+    child: this,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: BlocBuilder<RequestCubit, RequestState>(
+        builder: (context, state) => switch (state) {
+          RequestLoadingState() => const Text('Loading'),
+          RequestNotFoundState() => const Text('NotFound'),
+          RequestErrorState() => const Text('Error'),
+          RequestLoadedState() => RequestView(
+            state: state,
+            onSendPressed: context.read<RequestCubit>().sendRequest,
+            onUrlChanged: context.read<RequestCubit>().onUrlChanged,
+            onMethodChanged: context.read<RequestCubit>().onMethodChanged,
+            onResponseSave: context.read<RequestCubit>().saveResponse,
+            onResponseClear: context.read<RequestCubit>().clearResponse,
+            onHeadersChanged: context.read<RequestCubit>().onHeadersChanged,
+          ),
+        },
+      ),
+    );
+  }
+}
