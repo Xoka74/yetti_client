@@ -69,29 +69,62 @@ class RequestRepositoryImpl implements RequestRepository {
       ),
     );
 
-    final contentTypeHeader = response.headers['content-type']?.first.split(';').first;
-    final contentType = switch (contentTypeHeader) {
-      'text/html' => ContentType.html,
-      'application/json' => ContentType.json,
-      _ => ContentType.unknown,
-    };
+    final payload = response.data;
+    final bytes = payload is Uint8List ? payload : Uint8List.fromList(payload ?? const <int>[]);
+
+    final contentTypeHeader = response.headers['content-type']?.first;
+    final classified = _classifyResponse(contentTypeHeader, bytes);
 
     stopWatch.stop();
 
     final elapsedSeconds = stopWatch.elapsedMilliseconds / 1000;
 
-    final bytes = Uint8List.fromList(response.data ?? const <int>[]);
-    final data = _decodeText(bytes);
-
     return Response(
-      data: data,
+      data: classified.data,
       bytes: bytes,
       size: bytes.length,
-      contentType: contentType,
+      contentType: classified.contentType,
       headers: Map.from(response.headers.map),
       statusCode: response.statusCode!,
       time: elapsedSeconds,
     );
+  }
+
+  ({ContentType contentType, String data}) _classifyResponse(String? contentTypeHeader, Uint8List bytes) {
+    final mime = contentTypeHeader?.split(';').first.trim().toLowerCase();
+    return switch (mime) {
+      'text/html' => (contentType: ContentType.html, data: _decodeText(bytes)),
+      'application/json' => (contentType: ContentType.json, data: _decodeText(bytes)),
+      String mime when mime.startsWith('text/') => (contentType: ContentType.text, data: _decodeText(bytes)),
+      String mime when _isBinaryMime(mime) => (contentType: ContentType.binary, data: ''),
+      _ => _sniffBytes(bytes),
+    };
+  }
+
+  bool _isBinaryMime(String mime) =>
+      mime == 'application/octet-stream' ||
+      mime.startsWith('image/') ||
+      mime.startsWith('video/') ||
+      mime.startsWith('audio/') ||
+      mime.startsWith('font/') ||
+      mime == 'application/pdf' ||
+      mime == 'application/zip' ||
+      mime == 'application/gzip' ||
+      mime == 'application/x-tar' ||
+      mime == 'application/x-7z-compressed' ||
+      mime == 'application/x-bzip2' ||
+      mime == 'application/javascript-wasm' ||
+      mime == 'application/wasm' ||
+      mime.endsWith('+zip') ||
+      mime.endsWith('+binary');
+
+  ({ContentType contentType, String data}) _sniffBytes(Uint8List bytes) {
+    if (bytes.isEmpty) return (contentType: ContentType.unknown, data: '');
+    try {
+      return (contentType: ContentType.text, data: utf8.decode(bytes));
+    } on FormatException {
+      return (contentType: ContentType.binary, data: '');
+    }
   }
 
   String _decodeText(Uint8List bytes) {

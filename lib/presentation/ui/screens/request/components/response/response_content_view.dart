@@ -15,6 +15,7 @@ class ResponseContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (response.contentType == ContentType.binary) return _BinaryPreview(response.size);
     final raw = SingleChildScrollView(child: SelectableText(response.data));
     if (response.contentType == ContentType.json) {
       try {
@@ -25,11 +26,25 @@ class ResponseContentView extends StatelessWidget {
       }
     }
     return switch (response.contentType) {
-      ContentType.unknown => raw,
+      ContentType.unknown || ContentType.text => raw,
       ContentType.json => JsonView.string(response.data),
       ContentType.html => InAppWebView(
         initialData: InAppWebViewInitialData(data: response.data),
       ),
+      ContentType.binary => _BinaryPreview(response.size),
     };
+  }
+}
+
+class _BinaryPreview extends StatelessWidget {
+  final int size;
+
+  const _BinaryPreview(this.size);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text('Binary content (${(size / 1024).toStringAsFixed(2)} KB) — use Save to download the raw bytes.'),
+    );
   }
 }
