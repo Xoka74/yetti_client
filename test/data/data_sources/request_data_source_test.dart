@@ -159,6 +159,27 @@ void main() {
     await subscription.cancel();
   });
 
+  test('a save triggered from the first stream callback is not lost', () async {
+    final emissions = <List<Request>>[];
+    final subscription = dataSource.requests.listen((requests) async {
+      emissions.add(requests);
+      if (emissions.length == 1) {
+        // Writes from the initial snapshot callback must be observed; a
+        // stream that subscribes to changes only after delivering the
+        // snapshot would drop this change.
+        await dataSource.save(_newRequest(id: 'r1', name: 'From first callback'));
+      }
+    });
+    await pumpEventQueue();
+
+    expect(emissions, hasLength(2));
+    expect(emissions.first, hasLength(1));
+    expect(emissions.last, hasLength(2));
+    expect(emissions.last.map((request) => request.id), containsAll(['1', 'r1']));
+
+    await subscription.cancel();
+  });
+
   test('requests survive a database restart', () async {
     await dataSource.save(_newRequest(id: 'r1', name: 'Persisted'));
 

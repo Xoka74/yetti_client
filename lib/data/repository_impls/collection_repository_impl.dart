@@ -5,7 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:yetti_client/domain/models/collection.dart';
 import 'package:yetti_client/domain/repositories/collection_repository.dart';
 
-@Injectable(as: CollectionRepository)
+@Singleton(as: CollectionRepository)
 class CollectionRepositoryImpl implements CollectionRepository {
   final Database _db;
 
@@ -24,9 +24,25 @@ class CollectionRepositoryImpl implements CollectionRepository {
   }
 
   /// Emits the current value immediately, then again after every change.
-  Stream<List<Collection>> _watch(List<Collection> Function() read) async* {
-    yield read();
-    yield* _changes.stream.map((_) => read());
+  ///
+  /// The change subscription is established before the initial snapshot is
+  /// delivered, so writes triggered from the first listener callback are not
+  /// lost. The subscription is cancelled when this stream is cancelled.
+  Stream<List<Collection>> _watch(List<Collection> Function() read) {
+    late final StreamController<List<Collection>> controller;
+    StreamSubscription<void>? changeSubscription;
+
+    controller = StreamController<List<Collection>>(
+      onListen: () {
+        changeSubscription = _changes.stream.listen((_) => controller.add(read()));
+        controller.add(read());
+      },
+      onCancel: () async {
+        await changeSubscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   void _notifyChanged() {

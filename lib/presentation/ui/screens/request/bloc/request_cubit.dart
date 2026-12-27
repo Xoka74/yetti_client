@@ -89,4 +89,6 @@ class RequestCubit extends Cubit<RequestState> {
 
   Future<void> deleteRequest() =>
       ensureState<RequestLoadedState>((state) => requestRepository.deleteRequest(state.request.id));
+
+  Future<void> saveRequest() => ensureState<RequestLoadedState>((state) => requestRepository.saveRequest(state.request));
 }

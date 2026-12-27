@@ -72,9 +72,25 @@ class RequestDataSource {
   }
 
   /// Emits the current value immediately, then again after every change.
-  Stream<T> _watch<T>(T Function() read) async* {
-    yield read();
-    yield* _changes.stream.map((_) => read());
+  ///
+  /// The change subscription is established before the initial snapshot is
+  /// delivered, so writes triggered from the first listener callback are not
+  /// lost. The subscription is cancelled when this stream is cancelled.
+  Stream<T> _watch<T>(T Function() read) {
+    late final StreamController<T> controller;
+    StreamSubscription<void>? changeSubscription;
+
+    controller = StreamController<T>(
+      onListen: () {
+        changeSubscription = _changes.stream.listen((_) => controller.add(read()));
+        controller.add(read());
+      },
+      onCancel: () async {
+        await changeSubscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   void _notifyChanged() {

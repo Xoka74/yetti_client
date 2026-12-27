@@ -24,11 +24,10 @@ class RequestScreen extends StatelessWidget implements AutoRouteWrapper {
 
   Future<void> _save(BuildContext context) async {
     final cubit = context.read<RequestCubit>();
-    final state = cubit.state;
-    if (state is! RequestLoadedState) return;
+    if (cubit.state is! RequestLoadedState) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await cubit.requestRepository.saveRequest(state.request);
+      await cubit.saveRequest();
       if (messenger.mounted) messenger.showSnackBar(const SnackBar(content: Text('Request saved locally')));
     } on Exception {
       if (messenger.mounted) messenger.showSnackBar(const SnackBar(content: Text('Could not save request')));

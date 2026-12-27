@@ -57,6 +57,27 @@ void main() {
     expect(collections.map((collection) => collection.name), contains('New collection'));
   });
 
+  test('a create triggered from the first stream callback is not lost', () async {
+    final emissions = <List<Collection>>[];
+    final subscription = repository.collectionStream.listen((collections) async {
+      emissions.add(collections);
+      if (emissions.length == 1) {
+        // Writes from the initial snapshot callback must be observed; a
+        // stream that subscribes to changes only after delivering the
+        // snapshot would drop this change.
+        await repository.createCollection(name: 'From first callback');
+      }
+    });
+    await pumpEventQueue();
+
+    expect(emissions, hasLength(2));
+    expect(emissions.first, hasLength(1));
+    expect(emissions.last, hasLength(2));
+    expect(emissions.last.map((collection) => collection.name), containsAll(['sample', 'From first callback']));
+
+    await subscription.cancel();
+  });
+
   test('collections survive a database restart', () async {
     await repository.createCollection(name: 'Work');
 
