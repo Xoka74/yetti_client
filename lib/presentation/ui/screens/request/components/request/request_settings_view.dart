@@ -41,6 +41,13 @@ class _RequestSettingsViewState extends State<RequestSettingsView> with TickerPr
     return Column(
       children: [
         TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          // Compact labels so all six tabs (down to "Settings") stay fully
+          // visible inside the glass panel even at the 800x600 minimum size.
+          labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+          labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          unselectedLabelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
           controller: _tabController,
           tabs: [..._tabs.map((tab) => Tab(text: tab))],
         ),
@@ -48,7 +55,7 @@ class _RequestSettingsViewState extends State<RequestSettingsView> with TickerPr
           child: TabBarView(
             controller: _tabController,
             children: [
-              const Text('Params'),
+              _Parameters(url: widget.request.url),
               const Text('Body'),
               RequestHeadersTab(
                 headers: widget.request.headers,
@@ -71,5 +78,45 @@ class _RequestSettingsViewState extends State<RequestSettingsView> with TickerPr
     _tabController.dispose();
 
     super.dispose();
+  }
+}
+
+class _Parameters extends StatelessWidget {
+  final String url;
+  const _Parameters({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    final params = Uri.tryParse(url)?.queryParametersAll ?? {};
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Text('Query parameters', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 16),
+        const Row(
+          children: [
+            Expanded(child: Text('Key')),
+            Expanded(child: Text('Value')),
+          ],
+        ),
+        const Divider(),
+        if (params.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text('Add parameters to the URL to see them here.'),
+          ),
+        for (final entry in params.entries)
+          for (final value in entry.value)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Expanded(child: SelectableText(entry.key)),
+                  Expanded(child: SelectableText(value)),
+                ],
+              ),
+            ),
+      ],
+    );
   }
 }

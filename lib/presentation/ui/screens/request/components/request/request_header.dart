@@ -24,6 +24,11 @@ class RequestHeader extends StatelessWidget {
         Row(
           children: [
             DropdownButton<String>(
+              underline: const SizedBox.shrink(),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               value: state.request.method.toUpperCase(),
               items: [
                 ...HttpMethod.methods.map(
@@ -35,6 +40,7 @@ class RequestHeader extends StatelessWidget {
               ],
               onChanged: onMethodChanged,
             ),
+            const SizedBox(height: 24, child: VerticalDivider(width: 28)),
             Expanded(
               child: RequestUrlField(
                 url: state.request.url,

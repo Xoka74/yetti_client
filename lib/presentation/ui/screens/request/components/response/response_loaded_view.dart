@@ -44,14 +44,16 @@ class _ResponseLoadedViewState extends State<ResponseLoadedView> with TickerProv
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Row(
+        TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          controller: _tabController,
+          tabs: [..._tabs.map((tab) => Tab(text: tab))],
+        ),
+        Wrap(
+          spacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: TabBar(
-                controller: _tabController,
-                tabs: [..._tabs.map((tab) => Tab(text: tab))],
-              ),
-            ),
             TextButton(
               onPressed: widget.onResponseSave,
               child: const Text('Save'),
@@ -60,7 +62,7 @@ class _ResponseLoadedViewState extends State<ResponseLoadedView> with TickerProv
               onPressed: widget.onResponseClear,
               child: const Text('Clear'),
             ),
-            Text('${widget.response.size / 1024}KB'),
+            Text('${(widget.response.size / 1024).toStringAsFixed(2)}KB'),
             Text('${widget.response.time}s'),
             Text(
               widget.response.statusCode.toString(),
